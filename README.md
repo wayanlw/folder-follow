@@ -2,7 +2,7 @@
 
 A Windows tray app that makes Open and Save dialogs follow the folder most recently used in File Explorer or FreeCommander. No admin rights are needed.
 
-Early development version. No public binary download is available yet. Custom dialogs and dialogs in elevated apps may stay in their original folder. See [known limitations](docs/limitations.md).
+[Download for Windows x64](https://github.com/wayanlw/folder-follow/releases/download/v0.1.0/folder-follow.exe) · [Website](https://wayanlw.github.io/folder-follow/) · [Release notes and checksum](https://github.com/wayanlw/folder-follow/releases/tag/v0.1.0). Early prerelease; manual dialog compatibility checks are pending. Custom dialogs and dialogs in elevated apps may stay in their original folder. See [known limitations](docs/limitations.md).
 
 ## Build
 

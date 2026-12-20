@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>folder-follow for Windows | Stop finding the same folder twice</title>
-<meta name="description" content="Tired of clicking through the same folders every time you open or save a file? folder-follow starts Windows file dialogs in the folder you already have open.">
+<title>folder-follow for Windows | Open and save in the folder you’re using</title>
+<meta name="description" content="folder-follow takes Windows Open and Save As dialogs to the folder you’re using in File Explorer.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <style>
 :root {
@@ -44,24 +44,14 @@ nav a { display: inline-flex; align-items: center; gap: .45rem; padding-block: .
 .action { display: inline-flex; align-items: center; min-height: 48px; padding: .65rem 1.25rem; background: var(--green); color: #fff; border-radius: .35rem; font-weight: 650; text-decoration: none; }
 .action:hover { background: #275341; }
 .demo { margin: 0; padding: clamp(1rem, 2.5vw, 2rem); background: var(--green); color: #fff; border-radius: 1rem; min-width: 0; scroll-margin-top: 1rem; }
-.demo figcaption { color: #e1eacb; font-size: .95rem; margin-top: 1rem; }
-fieldset { padding: 0; margin: 0; border: 0; min-inline-size: 0; }
-legend { padding: 0; margin-bottom: .75rem; font-weight: 650; }
-.demo-heading { font-size: 1.25rem; }
-.choice { display: inline-flex; position: relative; margin: 0 .25rem .75rem 0; }
-.choice input { position: absolute; opacity: 0; inset: 0; width: 100%; height: 100%; margin: 0; cursor: pointer; }
-.choice span { border: 1px solid #adbea3; color: #fff; padding: .55rem .85rem; border-radius: 2rem; font-weight: 600; }
-.choice input:checked + span { background: var(--mint); border-color: var(--mint); color: var(--green); }
-.choice input:focus-visible + span { outline: 3px solid #ffd482; outline-offset: 3px; }
-.example { overflow: hidden; border-radius: .7rem; background: #fcfdf9; color: var(--ink); }
-.example a { display: block; }
-.example a:focus-visible { outline-offset: -4px; }
-.example img { display: block; width: 100%; height: auto; }
-.demo .recording { border-top: 1px solid #adbea3; border-bottom: 0; margin-top: 1rem; }
-.recording video { display: block; width: 100%; height: auto; border-radius: .7rem; }
-.recording p { margin: .75rem 0 0; color: #e1eacb; font-size: .95rem; }
-.result { margin: 0; padding: .75rem 1rem; background: var(--mint); font-weight: 600; }
-fieldset:has(#without:checked) .after, fieldset:has(#with:checked) .before { display: none; }
+.demo h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
+.demo ol { margin: .9rem 0 1.25rem; padding-inline-start: 1.5rem; max-width: 68ch; }
+.demo li + li { margin-top: .35rem; }
+.demo li::marker { color: var(--mint); font-weight: 700; }
+.demo figure { margin: 0; }
+.demo video { display: block; width: 100%; height: auto; border-radius: .7rem; }
+.demo video:focus-visible { outline-color: #ffd482; }
+.demo figcaption { color: var(--mint); font-size: .95rem; margin-top: .75rem; }
 .setup { background: var(--mint); padding-block: clamp(2.5rem, 6vw, 5rem); }
 .split { display: grid; grid-template-columns: .8fr 1.2fr; gap: 2rem; }
 .split ol { padding-left: 1.45rem; margin: 0; }
@@ -85,10 +75,8 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
 }
 @media (max-width: 25rem) {
   .wrap { width: calc(100% - 2rem); }
-  .choice span { padding-inline: .65rem; }
   header { align-items: flex-start; }
   nav { flex-direction: column; align-items: flex-end; gap: 0; font-size: .9rem; }
-  .result { padding: .75rem; }
 }
 </style>
 </head>
@@ -103,49 +91,39 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
     <div class="intro">
       <h1 id="title">Why find the same folder twice?</h1>
       <div>
-      <p class="lede">You already have the right folder open. Then you click <strong>Save As</strong> or <strong>Open</strong> and have to click through the same folders all over again.</p>
-      <p>folder-follow takes the dialog straight to the folder you were using in File Explorer.</p>
+      <p class="lede">Ever click Open or Save As and end up looking for a folder you already have open?</p>
+      <p>Folder-follow is a small Windows app that takes the file dialog to the folder you’re using in File Explorer. If the dialog is already open, switch to the Explorer window you want, then return to the dialog. It’s in the right folder.</p>
       <a class="action" href="https://github.com/wayanlw/folder-follow/releases/download/v0.1.0/folder-follow.exe">Download for Windows</a>
-      <p class="availability">Windows x64 · v0.1.0 prerelease · 384 KB. <a href="#demo">See before and after</a></p>
+      <p class="availability">Windows x64 · v0.1.0 prerelease · 384 KB. <a href="#demo">See how it works</a></p>
       </div>
     </div>
-    <figure id="demo" class="demo">
-      <fieldset>
-        <legend class="demo-heading">See where Save As opens.</legend>
-        <label class="choice"><input id="without" name="demo" type="radio" checked><span>Before</span></label>
-        <label class="choice"><input id="with" name="demo" type="radio"><span>After</span></label>
-        <div class="example before">
-          <a href="save-before.png" aria-label="Open the full-size Before screenshot"><img src="save-before.png" width="1906" height="1026" alt="Excel’s Save As dialog starts in Music while File Explorer shows Destination Folder."></a>
-          <p class="result">Save As starts in Music.</p>
-        </div>
-        <div class="example after">
-          <a href="save-after.png" aria-label="Open the full-size After screenshot"><img src="save-after.png" width="1906" height="1026" alt="Excel’s Save As dialog and File Explorer both show Destination Folder."></a>
-          <p class="result">folder-follow takes it to the folder already open in File Explorer.</p>
-        </div>
-      </fieldset>
-      <details class="recording">
-        <summary>Watch the recording (14 seconds)</summary>
-        <video controls playsinline preload="none" poster="save-before.png" width="1906" height="1026" aria-label="Excel Save As follows File Explorer">
+    <section id="demo" class="demo" aria-labelledby="demo-title">
+      <h2 id="demo-title">How it works</h2>
+      <ol>
+        <li>Open an <strong>Open</strong>, <strong>Save</strong>, or <strong>Save As</strong> dialog in your program.</li>
+        <li>If it opens in the wrong folder, leave the dialog open.</li>
+        <li>Switch to File Explorer and go to the folder you want. If you already have that folder open, just switch to its window.</li>
+        <li>Return to the file dialog. It is now in the folder you wanted.</li>
+      </ol>
+      <figure>
+        <video controls playsinline preload="metadata" width="1906" height="1026" aria-label="Excel Save As follows File Explorer">
           <source src="save-demo.mp4" type="video/mp4">
           <a href="save-demo.mp4">Open the recording</a>
         </video>
-        <p>The Save As dialog follows folder changes in File Explorer. The recording has no audio.</p>
-      </details>
-      <figcaption>Captured in Excel on Windows. Select a screenshot to view it full size.</figcaption>
-    </figure>
+        <figcaption>Excel Save As demo · 14 seconds · No audio</figcaption>
+      </figure>
+    </section>
   </section>
 
   <section class="setup" id="setup" aria-labelledby="setup-title">
     <div class="wrap split">
-      <h2 id="setup-title">Your folder.<br>Already there.</h2>
+      <h2 id="setup-title">Getting started</h2>
       <div>
         <ol>
-          <li><strong>Start folder-follow.</strong> Look for its folder icon near the Windows clock. If it’s hidden, click the small arrow next to the clock.</li>
-          <li><strong>Visit your destination folder in File Explorer.</strong> folder-follow uses the folder from the Explorer window you used most recently.</li>
-          <li><strong>Choose Save As or Open in your app.</strong> If you see a list of locations first, choose <strong>Browse</strong> to open the Windows dialog.</li>
-          <li><strong>Check the folder and continue.</strong> Enter a file name and save, or choose the file you want to open.</li>
+          <li><strong><a href="https://github.com/wayanlw/folder-follow/releases/download/v0.1.0/folder-follow.exe">Download folder-follow.exe</a> and run it.</strong> You don’t need to install it or run it as administrator. Windows may show a warning because this early release is unsigned.</li>
+          <li><strong>Look for the folder icon near the Windows clock.</strong> If it’s hidden, click the small arrow next to the clock.</li>
         </ol>
-        <div class="status"><p><strong>Download and run.</strong> No installer or administrator rights needed. <a href="https://github.com/wayanlw/folder-follow/releases/download/v0.1.0/folder-follow.exe">Download folder-follow.exe</a>. Free and open source under the MIT licence.</p><p>This is an early, unsigned release. Windows may show a security warning. Windows acceptance checks passed for v0.1.0. <a href="https://github.com/wayanlw/folder-follow/releases/tag/v0.1.0">Release notes</a> · <a href="https://github.com/wayanlw/folder-follow/releases/download/v0.1.0/SHA256SUMS.txt">SHA-256 checksum</a></p><a href="https://github.com/wayanlw/folder-follow">View source and build instructions on GitHub</a></div>
+        <div class="status"><p>Free and open source under the MIT licence. Windows acceptance checks passed for v0.1.0.</p><a href="https://github.com/wayanlw/folder-follow/releases/tag/v0.1.0">Release notes</a> · <a href="https://github.com/wayanlw/folder-follow/releases/download/v0.1.0/SHA256SUMS.txt">SHA-256 checksum</a></div>
       </div>
     </div>
   </section>
@@ -155,7 +133,7 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
     <div>
       <details>
         <summary>Which dialogs does it work with?</summary>
-        <p>folder-follow is for Windows Open and Save dialogs, including the Excel Save As dialog shown above. Some apps use custom dialogs that may not follow. Dialogs from apps running as administrator keep their usual location. <a href="https://github.com/wayanlw/folder-follow/blob/main/docs/limitations.md">Read the known limitations</a>.</p>
+        <p>folder-follow works with Windows Open, Save, and Save As dialogs. Some apps use custom dialogs that may not follow. Dialogs from apps running as administrator keep their usual location. <a href="https://github.com/wayanlw/folder-follow/blob/main/docs/limitations.md">Read the known limitations</a>.</p>
       </details>
       <details>
         <summary>Can I pause it?</summary>

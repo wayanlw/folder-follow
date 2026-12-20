@@ -7,10 +7,12 @@
 
 ## Build
 
+Requires Rust (edition 2024), the `x86_64-pc-windows-gnu` toolchain, rustfmt, clippy and MinGW. The verification script expects Rustup and MinGW installed through Scoop for the current user.
+
 1. Exit any running folder-follow from its tray icon. A running copy locks the build.
 2. Run `pwsh -NoProfile -File scripts\verify.ps1`.
 
-The script sets up the toolchain. It then runs fmt, clippy, the tests, a build and a 5-second smoke run.
+The script sets up the toolchain, checks formatting, runs clippy and Cargo tests, builds the app and runs a five-second smoke check. Add `-SkipSmoke` to skip the smoke run. If the script exits with code 2, exit the running copy from its tray menu and rerun. The project has no automated unit tests. Check dialog behaviour with Explorer, FreeCommander and Excel Open > Browse when validating a build.
 
 ## Run
 

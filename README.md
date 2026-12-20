@@ -1,31 +1,21 @@
 # folder-follow
 
-A Windows tray app that makes Open and Save dialogs follow the folder most recently used in File Explorer or FreeCommander. No admin rights are needed.
+Open and Save dialogs start in the folder you last used in File Explorer or FreeCommander. Folder-follow runs in the Windows tray.
 
-[Download for Windows x64](https://github.com/wayanlw/folder-follow/releases/download/v0.1.0/folder-follow.exe) · [Website](https://wayanlw.github.io/folder-follow/) · [Release notes and checksum](https://github.com/wayanlw/folder-follow/releases/tag/v0.1.0).
+## [Download folder-follow.exe for Windows x64](https://github.com/wayanlw/folder-follow/releases/download/v0.1.0/folder-follow.exe)
 
-Windows acceptance checks passed for v0.1.0. Custom dialogs and dialogs in elevated apps may stay in their original folder. See [known limitations](docs/limitations.md).
+v0.1.0 prerelease · [Release notes](https://github.com/wayanlw/folder-follow/releases/tag/v0.1.0) · [SHA-256 checksum](https://github.com/wayanlw/folder-follow/releases/download/v0.1.0/SHA256SUMS.txt)
 
-## Build
+## Get started
 
-Requires Rust (edition 2024), the x86_64-pc-windows-gnu toolchain, rustfmt, clippy and MinGW. The verification script currently expects Rustup and MinGW installed through Scoop for the current user.
+1. **Download** `folder-follow.exe` using the link above. The EXE is unsigned, so Windows may show a warning.
+2. **Run** the EXE and look for the folder-follow icon <img src="docs/icon.svg" width="20" height="20" alt="Two folders with a right-pointing arrow"> near the Windows clock. No installer or administrator rights needed.
+3. **Use** File Explorer to visit the folder you want, then open an **Open** or **Save As** dialog in your app. In Excel, choose **Browse** if you land on the list of locations.
 
-Exit any running copy from its tray icon, then run:
+[![Excel’s Save As dialog and File Explorer both show Destination Folder.](docs/save-after.png)](docs/save-after.png)
 
-```powershell
-pwsh -NoProfile -File scripts/verify.ps1
-```
+Right-click the tray icon to pause, start with Windows, open the log or exit. [Set up FreeCommander](docs/how-to.md#freecommander) to use its active folder.
 
-This checks formatting, runs clippy and tests, builds the app and performs a five-second smoke run. Exit 2 means a copy is running: exit it from the tray and rerun. Cargo currently contains no automated unit tests. Check dialog behavior manually with Explorer, FreeCommander and Excel Open > Browse when validating a build.
+Windows acceptance checks passed for v0.1.0. Some custom dialogs and dialogs from apps running as administrator may stay in their original folder. See [known limitations](docs/limitations.md).
 
-## Use
-
-Start `target/debug/folder-follow.exe`, visit a folder in Explorer, then open an Open or Save dialog. Right-click the tray icon to pause, start with Windows, open the log or exit.
-
-For FreeCommander, set **Tools > Settings > View > Main window title** to `[path] - FreeCommander XE`.
-
-See [installation and removal](docs/how-to.md). Logs contain folder paths and window titles on your computer; review them before sharing.
-
-## License
-
-[MIT](LICENSE).
+[Project website](https://wayanlw.github.io/folder-follow/) · [Developer and setup guide](docs/how-to.md) · [MIT license](LICENSE)

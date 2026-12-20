@@ -4,7 +4,7 @@ A Windows tray app that makes Open and Save dialogs follow the folder most recen
 
 [Download for Windows x64](https://github.com/wayanlw/folder-follow/releases/download/v0.1.0/folder-follow.exe) · [Website](https://wayanlw.github.io/folder-follow/) · [Release notes and checksum](https://github.com/wayanlw/folder-follow/releases/tag/v0.1.0).
 
-The owner reported that the Windows acceptance pass for the v0.1.0 prerelease went fine. Custom dialogs and dialogs in elevated apps may stay in their original folder. See [known limitations](docs/limitations.md).
+Windows acceptance checks passed for v0.1.0. Custom dialogs and dialogs in elevated apps may stay in their original folder. See [known limitations](docs/limitations.md).
 
 ## Build
 

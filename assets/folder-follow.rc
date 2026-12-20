@@ -1,0 +1,7 @@
+// App icons. Id 1 is the first icon, so Explorer uses it for the exe.
+// The tray loads them by id (src/tray.rs, ICON_*): 1-2 for a light taskbar,
+// 3-4 for a dark one. Embedded at build time.
+1 ICON "icon/icon.ico"
+2 ICON "icon/icon-paused.ico"
+3 ICON "icon/icon-dark.ico"
+4 ICON "icon/icon-paused-dark.ico"

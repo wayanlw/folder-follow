@@ -105,7 +105,7 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
         <li>Switch to File Explorer and go to the folder you want. If you already have that folder open, just switch to its window.</li>
         <li>Return to the file dialog. It is now in the folder you wanted.</li>
       </ol>
-      <p>Want a folder you used recently? Click the small icon beside the dialog’s file name box and pick one of the five most recently active folders. The top one is bold. To stop dialogs from following Explorer, turn off Auto-follow in the tray menu. The icon still opens your recent folders.</p>
+      <p>Want a folder you used recently? Click the small icon beside the dialog’s file name box and pick one of the five most recently active folders. The top one is bold: it is the folder you were in last. If you don’t want dialogs to follow Explorer at all, turn off Auto-follow. See the questions below.</p>
       <figure>
         <video controls playsinline preload="metadata" width="1554" height="728" aria-label="Excel Save As follows File Explorer">
           <source src="save-demo.mp4" type="video/mp4">
@@ -139,6 +139,14 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
       <details>
         <summary>Can I pause it?</summary>
         <p>Yes. Right-click the folder-follow icon near the Windows clock and choose Pause. You can turn it back on the same way.</p>
+      </details>
+      <details>
+        <summary>What is Auto-follow, and when should I turn it off?</summary>
+        <p>With Auto-follow on, each new dialog moves to the folder you are working in. Turn it off when you want a dialog to open where the program puts it, for example when a document already lives in a folder and you want to save back into it. Turning it off does not stop the icon beside the file name box. It still lists your recent folders, so one click takes you where you were.</p>
+      </details>
+      <details>
+        <summary>How do I turn Auto-follow off and on?</summary>
+        <p>Right-click the folder-follow icon near the Windows clock and choose Auto-follow. A tick means it is on. Choose it again to turn it off. The setting is kept when you restart folder-follow.</p>
       </details>
       <details>
         <summary>Can it start when I turn on my PC?</summary>

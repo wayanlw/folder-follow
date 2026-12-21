@@ -347,10 +347,16 @@ unsafe extern "system" fn on_timer(_hwnd: HWND, _msg: u32, _id: usize, _time: u3
     };
     recent::show_for(dialog, edit);
     PENDING.with(|p| p.set(None));
+    // Read the folder now, not at the last window switch: the user may have
+    // navigated inside Explorer since then, and that folder is the last active one.
+    let target = target_folder();
+    if let Some(f) = &target {
+        recent::remember(f);
+    }
     if !auto_follow() {
         return;
     }
-    let Some(folder) = target_folder() else {
+    let Some(folder) = target else {
         return;
     };
     let key = (raw, folder);

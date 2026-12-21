@@ -30,6 +30,7 @@ const CMD_PAUSE: usize = 1;
 const CMD_STARTUP: usize = 2;
 const CMD_LOG: usize = 3;
 const CMD_EXIT: usize = 4;
+const CMD_AUTOFOLLOW: usize = 5;
 
 /// Id of the "TaskbarCreated" message, registered at startup.
 static TASKBAR_CREATED: AtomicU32 = AtomicU32::new(0);
@@ -131,7 +132,7 @@ fn light_taskbar() -> bool {
 
 /// The tray icon for the current state and taskbar theme, at the small-icon
 /// size. Falls back to the generic Windows icon so the tray never ends up without one.
-fn tray_icon() -> Result<HICON, String> {
+pub fn tray_icon() -> Result<HICON, String> {
     let id = match (follow::is_paused(), light_taskbar()) {
         (false, true) => ICON_ACTIVE,
         (true, true) => ICON_PAUSED,
@@ -242,6 +243,12 @@ fn show_menu(hwnd: HWND) {
         );
         let _ = AppendMenuW(
             menu,
+            MF_STRING | check(follow::auto_follow()),
+            CMD_AUTOFOLLOW,
+            PCWSTR(wide("Auto-follow").as_ptr()),
+        );
+        let _ = AppendMenuW(
+            menu,
             MF_STRING | check(startup::is_enabled()),
             CMD_STARTUP,
             PCWSTR(wide("Start with Windows").as_ptr()),
@@ -317,6 +324,15 @@ unsafe extern "system" fn wnd_proc(
         WM_TRAY if lparam.0 as u32 == WM_RBUTTONUP => show_menu(hwnd),
         WM_COMMAND => match wparam.0 & 0xFFFF {
             CMD_PAUSE => toggle_pause(hwnd),
+            CMD_AUTOFOLLOW => {
+                let on = !follow::auto_follow();
+                follow::set_auto_follow(on);
+                applog::write(if on {
+                    "Auto-follow on"
+                } else {
+                    "Auto-follow off"
+                });
+            }
             CMD_STARTUP => toggle_startup(hwnd),
             CMD_LOG => open_log(),
             CMD_EXIT => unsafe { PostQuitMessage(0) },

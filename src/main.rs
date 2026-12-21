@@ -1,5 +1,5 @@
 //! folder-follow: Open and Save dialogs open in the folder of the most recently
-//! active File Explorer window. Runs as a tray app. See README.md.
+//! active File Explorer window. Runs as a tray app. See docs/design.md.
 //!
 //! Usage:
 //!   folder-follow          start the tray app
@@ -10,6 +10,7 @@
 
 mod applog;
 mod follow;
+mod recent;
 mod startup;
 mod tray;
 
@@ -58,6 +59,10 @@ fn main() {
     };
     applog::write("Started");
 
+    if let Err(e) = recent::register_class() {
+        applog::write(&format!("Recent folders button disabled: {e}"));
+    }
+    follow::load_settings();
     let hooks = follow::install();
 
     let mut msg = MSG::default();

@@ -5,7 +5,7 @@
 use std::cell::{Cell, RefCell};
 use std::time::{Duration, Instant};
 
-use crate::applog;
+use crate::{applog, recent, tray};
 use windows::Win32::Foundation::{CloseHandle, HANDLE, HWND, LPARAM, WPARAM};
 use windows::Win32::Graphics::Gdi::InvalidateRect;
 use windows::Win32::Security::{GetTokenInformation, TOKEN_ELEVATION, TOKEN_QUERY, TokenElevation};
@@ -20,12 +20,13 @@ use windows::Win32::UI::Shell::{
     SID_STopLevelBrowser, ShellWindows,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    EVENT_SYSTEM_DIALOGSTART, EVENT_SYSTEM_FOREGROUND, EnumChildWindows, FindWindowExW, GA_ROOT,
-    GetAncestor, GetClassNameW, GetDlgCtrlID, GetWindowTextW, GetWindowThreadProcessId, IDOK,
-    IsWindow, IsWindowVisible, KillTimer, SMTO_ABORTIFHUNG, SendMessageTimeoutW, SendMessageW,
-    SetTimer, WINEVENT_OUTOFCONTEXT, WM_COMMAND, WM_GETTEXT, WM_NULL, WM_SETREDRAW, WM_SETTEXT,
+    EVENT_SYSTEM_DIALOGSTART, EVENT_SYSTEM_FOREGROUND, EnumChildWindows, FindWindowExW,
+    FindWindowW, GA_ROOT, GetAncestor, GetClassNameW, GetDlgCtrlID, GetWindowTextW,
+    GetWindowThreadProcessId, IDOK, IsWindow, IsWindowVisible, KillTimer, SMTO_ABORTIFHUNG,
+    SendMessageTimeoutW, SendMessageW, SetTimer, WINEVENT_OUTOFCONTEXT, WM_COMMAND, WM_GETTEXT,
+    WM_NULL, WM_SETREDRAW, WM_SETTEXT,
 };
-use windows::core::{BOOL, Interface, w};
+use windows::core::{BOOL, Interface, PCWSTR, w};
 
 // The initialisers are already const; clippy's lint misfires on this form.
 thread_local! {
@@ -48,6 +49,9 @@ thread_local! {
     /// When paused, dialogs are left alone. Explorer is still tracked.
     #[allow(clippy::missing_const_for_thread_local)]
     static PAUSED: Cell<bool> = const { Cell::new(false) };
+    /// When off, dialogs are not redirected. Loaded from settings at startup.
+    #[allow(clippy::missing_const_for_thread_local)]
+    static AUTO_FOLLOW: Cell<bool> = const { Cell::new(true) };
 }
 
 /// Wait this long after a dialog appears before touching it. Sending OK while
@@ -66,6 +70,44 @@ pub fn is_paused() -> bool {
 pub fn set_paused(paused: bool) {
     PAUSED.with(|p| p.set(paused));
     PENDING.with(|p| p.set(None));
+}
+
+/// Whether dialogs are redirected to the active folder. Off leaves them where
+/// Windows opens them; the recent-folder buttons still work.
+pub fn auto_follow() -> bool {
+    AUTO_FOLLOW.with(Cell::get)
+}
+
+/// Turns auto-follow on or off and saves the choice for the next start.
+pub fn set_auto_follow(on: bool) {
+    AUTO_FOLLOW.with(|a| a.set(on));
+    let Some(path) = settings_path() else {
+        return;
+    };
+    if let Some(dir) = path.parent() {
+        let _ = std::fs::create_dir_all(dir);
+    }
+    let text = if on {
+        "auto-follow=on"
+    } else {
+        "auto-follow=off"
+    };
+    if let Err(e) = std::fs::write(&path, text) {
+        applog::write(&format!("Could not save settings: {e}"));
+    }
+}
+
+/// Loads the saved auto-follow choice. Call once at startup; on by default.
+pub fn load_settings() {
+    let on = settings_path()
+        .and_then(|p| std::fs::read_to_string(p).ok())
+        .is_none_or(|t| !t.contains("auto-follow=off"));
+    AUTO_FOLLOW.with(|a| a.set(on));
+}
+
+/// Settings file, beside the log in %APPDATA%\folder-follow.
+fn settings_path() -> Option<std::path::PathBuf> {
+    Some(applog::path()?.with_file_name("settings.txt"))
 }
 
 /// Hooks and timer that drive the tracking. They need a message loop on the
@@ -274,6 +316,7 @@ fn admin_only(hwnd: HWND) -> bool {
 
 /// Runs every `TICK_MS`. Redirects the pending dialog once it is ready.
 unsafe extern "system" fn on_timer(_hwnd: HWND, _msg: u32, _id: usize, _time: u32) {
+    recent::tick();
     let Some((raw, seen, admin)) = PENDING.with(Cell::get) else {
         return;
     };
@@ -302,7 +345,11 @@ unsafe extern "system" fn on_timer(_hwnd: HWND, _msg: u32, _id: usize, _time: u3
         PENDING.with(|p| p.set(None));
         return;
     };
+    recent::show_for(dialog, edit);
     PENDING.with(|p| p.set(None));
+    if !auto_follow() {
+        return;
+    }
     let Some(folder) = target_folder() else {
         return;
     };
@@ -424,16 +471,48 @@ fn freecommander_folder(top: HWND) -> Option<String> {
     }
 }
 
+/// The folder of an Explorer or FreeCommander window, or `None` for a non-folder view.
+fn source_folder(top: HWND) -> Option<String> {
+    if class_name(top) == FREECOMMANDER {
+        freecommander_folder(top)
+    } else {
+        folder_of(top)
+    }
+}
+
 /// The folder the dialog should open in, or `None` to leave Windows alone.
 fn target_folder() -> Option<String> {
     let top = HWND(LAST_SOURCE.with(Cell::get)? as *mut _);
     if !unsafe { IsWindow(Some(top)) }.as_bool() {
         return None;
     }
-    if class_name(top) == FREECOMMANDER {
-        freecommander_folder(top)
+    source_folder(top)
+}
+
+/// Folders of every open Explorer tab and the FreeCommander window.
+pub fn open_folders() -> Vec<String> {
+    let mut folders: Vec<String> = explorer_tabs()
+        .unwrap_or_default()
+        .into_iter()
+        .filter_map(|t| t.path)
+        .collect();
+    let class = tray::wide(FREECOMMANDER);
+    if let Ok(top) = unsafe { FindWindowW(PCWSTR(class.as_ptr()), PCWSTR::null()) }
+        && let Some(path) = freecommander_folder(top)
+    {
+        folders.push(path);
+    }
+    folders
+}
+
+/// Navigates a file dialog to `folder`, as the recent-folders menu does.
+pub fn navigate(dialog: HWND, edit: HWND, folder: &str) {
+    if redirect(dialog, edit, folder) {
+        applog::write(&format!("Opened {folder} from the recent list"));
     } else {
-        folder_of(top)
+        applog::write(&format!(
+            "Not opened {folder}: the file name box did not take it"
+        ));
     }
 }
 
@@ -455,6 +534,9 @@ unsafe extern "system" fn on_event(
         LAST_SOURCE.with(|c| c.set(Some(root.0 as isize)));
         // A visit to the source asks for its folder again, even if unchanged.
         APPLIED.with(|a| *a.borrow_mut() = None);
+        if let Some(folder) = source_folder(root) {
+            recent::remember(&folder);
+        }
     } else if !is_paused()
         && (event == EVENT_SYSTEM_DIALOGSTART
             || (event == EVENT_SYSTEM_FOREGROUND && class == "#32770"))

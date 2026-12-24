@@ -6,84 +6,55 @@
 <title>folder-follow for Windows | Open and save in the folder you’re using</title>
 <meta name="description" content="folder-follow takes Windows Open and Save As dialogs to the folder you’re using in File Explorer.">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="ww.css">
 <style>
-:root {
-  color-scheme: light;
-  --ink: #202723;
-  --muted: #525b53;
-  --paper: #faf8ef;
-  --green: #16372d;
-  --mint: #e0eacb;
-  --line: #cccfc0;
-  font: 100%/1.55 "Segoe UI", system-ui, sans-serif;
+/* folder-follow's own colours, from its icon: teal accent, amber folder. */
+:root { --main: #0f766e; --low: #dcf2ee; --amber: #f0b84d; }
+@media screen and (prefers-color-scheme: dark) {
+  :root:root:not([data-theme=light]) { --main: #2dd4bf; --on-main: #04211d; --low: #11332f; }
 }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--paper); color: var(--ink); }
-::selection { background: #f2cd74; color: var(--ink); }
-:focus-visible { outline: 3px solid #9b4908; outline-offset: 4px; }
-a { color: inherit; text-underline-offset: .22em; }
-p { margin: 0 0 1em; }
-h1, h2 { font-family: Georgia, serif; font-weight: 400; line-height: 1.02; letter-spacing: -.035em; text-wrap: balance; margin: 0 0 .35em; }
-h1 { font-size: clamp(3.25rem, 7.5vw, 6rem); }
-h2 { font-size: clamp(2.3rem, 5vw, 4rem); }
-.wrap { width: min(75rem, 100% - 3rem); margin-inline: auto; }
-.skip { position: absolute; top: .5rem; left: .5rem; transform: translateY(-150%); z-index: 2; background: var(--paper); padding: .7rem; }
-.skip:focus { transform: none; }
-header, footer { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: 1rem; }
-header { border-bottom: 1px solid var(--line); }
-nav { display: flex; align-items: center; gap: 1.5rem; }
-nav a { display: inline-flex; align-items: center; gap: .45rem; padding-block: .5rem; }
-.nav-icon { width: 1.15rem; height: 1.15rem; flex: none; }
-.brand { display: inline-flex; align-items: center; gap: .7rem; font-weight: 700; text-decoration: none; }
-.brand img { width: 2rem; height: 2rem; }
-.hero { padding-block: clamp(2.4rem, 6vw, 5rem); }
-.intro { display: grid; grid-template-columns: 1.1fr 1fr; align-items: end; gap: clamp(1.5rem, 5vw, 5rem); margin-bottom: 2.5rem; }
-.intro h1 { max-width: 12ch; margin-bottom: 0; }
-.lede { font-size: clamp(1.12rem, 2vw, 1.35rem); max-width: 43ch; color: var(--muted); }
-.availability { color: var(--muted); font-size: .95rem; margin: .85rem 0 0; }
-.action { display: inline-flex; align-items: center; min-height: 48px; padding: .65rem 1.25rem; background: var(--green); color: #fff; border-radius: .35rem; font-weight: 650; text-decoration: none; }
-.action:hover { background: #275341; }
-.demo { margin: 0; padding: clamp(1rem, 2.5vw, 2rem); background: var(--green); color: #fff; border-radius: 1rem; min-width: 0; scroll-margin-top: 1rem; }
-.demo h2 { font-size: clamp(1.8rem, 3vw, 2.6rem); }
-.demo ol { margin: .9rem 0 1.25rem; padding-inline-start: 1.5rem; max-width: 68ch; }
-.demo li + li { margin-top: .35rem; }
-.demo li::marker { color: var(--mint); font-weight: 700; }
-.demo figure { margin: 0; }
-.demo video { display: block; width: 100%; height: auto; border-radius: .7rem; }
-.demo video:focus-visible { outline-color: #ffd482; }
-.demo figcaption { color: var(--mint); font-size: .95rem; margin-top: .75rem; }
-.setup { background: var(--mint); padding-block: clamp(2.5rem, 6vw, 5rem); }
-.split { display: grid; grid-template-columns: .8fr 1.2fr; gap: 2rem; }
-.split ol { padding-left: 1.45rem; margin: 0; }
-.split li { padding: 0 0 .8rem .4rem; }
-.split li::marker { font-weight: 700; }
-.status { margin: 1.5rem 0 0; }
-.status p { margin-bottom: .5rem; }
+.demo.card { --ink: #ffffff; --soft: #c5e8e1; --main: #5eead4; background: #0c3f39; }
+.demo li::marker { color: var(--amber); font-weight: 600; }
+/* Layout for this page only; type, spacing and controls come from ww.css. */
+.wrap { padding-block: 0; }
+.site-head { padding-top: 32px; margin-bottom: 0; }
+.site-head .name, nav a, .site-head nav a { display: inline-flex; align-items: center; gap: 8px; }
+.site-head .name img { width: 24px; height: 24px; }
+.nav-icon { width: 16px; height: 16px; flex: none; }
+.hero, .questions { margin-top: 64px; }
+.intro { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: center; column-gap: 48px; }
+.demo { scroll-margin-top: 24px; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 48px; align-content: start; align-items: start; }
+.demo > h2, .demo > figure { grid-column: 1 / -1; }
+.demo > ol, .demo > p { margin-top: 16px; }
+h2 { margin-top: 0; }
+.demo h2 { font: 700 20px/28px var(--text); letter-spacing: 0; margin-bottom: 0; }
+.demo figure { margin-top: 24px; }
+.demo video { width: 100%; border-radius: var(--r); }
+.setup { background: var(--low); padding-block: 64px; }
+.split { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 40px 48px; }
+.split ol { margin-top: 0; }
 .status a { font-weight: 600; }
-.setup, .questions { scroll-margin-top: 1.5rem; }
-.questions { padding-block: clamp(2.75rem, 7vw, 5.5rem); }
-details { border-top: 1px solid var(--line); }
-details:last-child { border-bottom: 1px solid var(--line); }
-summary { cursor: pointer; font-weight: 650; padding-block: .9rem; }
-summary:hover { text-decoration: underline; text-underline-offset: .22em; }
-details p { max-width: 65ch; padding-bottom: .5em; }
-footer { border-top: 1px solid var(--line); color: var(--muted); }
-@media (max-width: 48rem) {
-  .intro, .split { grid-template-columns: 1fr; }
-  .intro h1 { max-width: 15ch; }
-  h1 { font-size: clamp(3rem, 9vw, 4.5rem); }
-}
-@media (max-width: 25rem) {
-  .wrap { width: calc(100% - 2rem); }
-  header { align-items: flex-start; }
-  nav { flex-direction: column; align-items: flex-end; gap: 0; font-size: .9rem; }
+details { margin-top: 0; max-width: 680px; border-top: 1px solid var(--hair); }
+details:last-child { border-bottom: 1px solid var(--hair); }
+summary { cursor: pointer; font-weight: 600; padding-block: 16px; border-radius: var(--r); }
+summary:hover { text-decoration: underline; text-underline-offset: 4px; }
+details p { margin-top: 0; padding-bottom: 16px; }
+.site-foot { padding-block: 16px 32px; flex-wrap: wrap; }
+@media (max-width: 760px) {
+  .wrap { padding-block: 0; }
+  .site-head { padding-top: 16px; }
+  .hero { margin-top: 32px; }
+  .intro, .split { grid-template-columns: minmax(0, 1fr); gap: 24px; }
+  .demo { grid-template-columns: minmax(0, 1fr); }
+  .setup { padding-block: 48px; }
+  .site-foot { padding-bottom: 48px; }
 }
 </style>
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
-<header class="wrap">
-  <a class="brand" href="./"><img src="icon.svg" alt="" width="32" height="32">folder-follow</a>
+<header class="wrap site-head">
+  <a class="name" href="./"><img src="icon.svg" alt="" width="32" height="32">folder-follow</a>
   <nav aria-label="Main navigation"><a href="#setup"><svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h6a3 3 0 0 1 3 3v14a4 4 0 0 0-4-3H4zM20 4h-4a3 3 0 0 0-3 3v14a4 4 0 0 1 4-3h3z"/></svg>How to use it</a><a href="https://github.com/wayanlw/folder-follow"><svg class="nav-icon" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .75a11.25 11.25 0 0 0-3.56 21.92c.56.1.77-.24.77-.54v-2.1c-3.13.68-3.79-1.33-3.79-1.33-.51-1.3-1.25-1.65-1.25-1.65-1.02-.7.08-.69.08-.69 1.13.08 1.72 1.16 1.72 1.16 1 1.71 2.63 1.22 3.27.93.1-.72.39-1.22.71-1.5-2.5-.29-5.13-1.25-5.13-5.56 0-1.23.44-2.23 1.16-3.02-.12-.28-.5-1.43.11-2.98 0 0 .95-.3 3.1 1.15a10.8 10.8 0 0 1 5.63 0c2.15-1.46 3.1-1.15 3.1-1.15.61 1.55.23 2.7.11 2.98.72.79 1.16 1.79 1.16 3.02 0 4.32-2.63 5.27-5.14 5.55.4.35.76 1.03.76 2.08v3.11c0 .3.21.65.77.54A11.25 11.25 0 0 0 12 .75Z"/></svg>GitHub</a></nav>
 </header>
 <main id="main">
@@ -91,13 +62,13 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
     <div class="intro">
       <h1 id="title">Why find the same folder twice?</h1>
       <div>
-      <p class="lede">Ever click Open or Save As and end up looking for a folder you already have open?</p>
+      <p class="lead">Ever click Open or Save As and end up looking for a folder you already have open?</p>
       <p>Folder-follow is a small Windows app that takes the file dialog to the folder you’re using in File Explorer. If the dialog is already open, switch to the Explorer window you want, then return to the dialog. It’s in the right folder.</p>
-      <a class="action" href="https://github.com/wayanlw/folder-follow/releases/download/v0.2.0/folder-follow.exe">Download for Windows</a>
-      <p class="availability">Windows x64 · v0.2.0 prerelease · 396 KB. <a href="#demo">See how it works</a></p>
+      <div class="row"><a class="btn" href="https://github.com/wayanlw/folder-follow/releases/download/v0.2.0/folder-follow.exe">Download for Windows</a></div>
+      <p class="cap">Windows x64 · v0.2.0 prerelease · 396 KB. <a href="#demo">See how it works</a></p>
       </div>
     </div>
-    <section id="demo" class="demo" aria-labelledby="demo-title">
+    <section id="demo" class="demo card" aria-labelledby="demo-title">
       <h2 id="demo-title">How it works</h2>
       <ol>
         <li>Open an <strong>Open</strong>, <strong>Save</strong>, or <strong>Save As</strong> dialog in your program.</li>
@@ -107,7 +78,7 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
       </ol>
       <p>Want a folder you used recently? Click the small icon beside the dialog’s file name box and pick one of the five most recently active folders. The top one is bold: it is the folder you were in last. If you don’t want dialogs to follow Explorer at all, turn off Auto-follow. See the questions below.</p>
       <figure>
-        <video controls playsinline preload="metadata" width="1554" height="728" aria-label="Excel Save As follows File Explorer">
+        <video poster="save-after.png" controls playsinline preload="metadata" width="1554" height="728" aria-label="Excel Save As follows File Explorer">
           <source src="save-demo.mp4" type="video/mp4">
           <a href="save-demo.mp4">Open the recording</a>
         </video>
@@ -163,6 +134,6 @@ footer { border-top: 1px solid var(--line); color: var(--muted); }
     </div>
   </section>
 </main>
-<footer class="wrap"><span>folder-follow · For Windows</span><a href="https://github.com/wayanlw/folder-follow">Source on GitHub</a></footer>
+<footer class="wrap"><div class="site-foot"><span>folder-follow · For Windows</span><a href="https://github.com/wayanlw/folder-follow">Source on GitHub</a><svg class="mark" viewBox="0 0 1411.6 493" fill="currentColor" role="img" aria-label="ww"><path d="M152 493 0 0H132L214.6 302.6L304.4 0H410.6L500.4 300.6L584 0H716.6L563.6 493H452.6L358 176.2L264.6 493ZM847 493 695 0H827L909.6 302.6L999.4 0H1105.6L1195.4 300.6L1279 0H1411.6L1258.6 493H1147.6L1053 176.2L959.6 493Z"/></svg></div></footer>
 </body>
 </html>
